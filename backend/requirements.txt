@@ -1,0 +1,11 @@
+
+fastapi
+uvicorn[standard]
+pydantic
+python-dotenv
+sqlalchemy
+jinja2
+python-multipart
+websockets
+httpx
+pytest

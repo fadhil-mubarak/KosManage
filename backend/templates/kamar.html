@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Kamar - KosManage</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <header>
+        <h1>KosManage</h1>
+        <p>Sistem Manajemen Kos</p>
+    </header>
+
+    <main>
+        <h2>Manajemen Kamar</h2>
+        <p>Tambah dan kelola data kamar kos.</p>
+
+        <section class="data-section">
+            <h2>Tambah Kamar</h2>
+
+            <form id="formKamar">
+                <label>Nomor Kamar</label>
+                <input type="text" id="nomor_kamar" required>
+
+                <label>Harga Kamar</label>
+                <input type="number" id="harga" min="1" required>
+
+                <label>Status Kamar</label>
+                <select id="status">
+                    <option value="Tersedia">Tersedia</option>
+                    <option value="Terisi">Terisi</option>
+                </select>
+
+                <button type="submit">Tambah Kamar</button>
+            </form>
+
+            <p id="pesan"></p>
+        </section>
+
+        <section class="data-section">
+            <h2>Daftar Kamar</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nomor Kamar</th>
+                        <th>Harga</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="daftarKamar">
+                    <tr>
+                        <td colspan="3">Memuat data...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <p><a href="/dashboard">Kembali ke Dashboard</a></p>
+    </main>
+
+    <script>
+        async function tampilkanKamar() {
+            const response = await fetch("/kamar");
+            const data = await response.json();
+
+            const tabel = document.getElementById("daftarKamar");
+            tabel.innerHTML = "";
+
+            if (data.length === 0) {
+                tabel.innerHTML = `
+                    <tr>
+                        <td colspan="3">Belum ada data kamar.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            data.forEach(kamar => {
+                tabel.innerHTML += `
+                    <tr>
+                        <td>${kamar.nomor_kamar}</td>
+                        <td>Rp ${Number(kamar.harga).toLocaleString("id-ID")}</td>
+                        <td>${kamar.status}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        document.getElementById("formKamar").addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const nomor = document.getElementById("nomor_kamar").value;
+            const harga = document.getElementById("harga").value;
+            const status = document.getElementById("status").value;
+
+            const parameter = new URLSearchParams({
+                nomor_kamar: nomor,
+                harga: harga,
+                status: status
+            });
+
+            try {
+                const response = await fetch("/kamar?" + parameter.toString(), {
+                    method: "POST"
+                });
+
+                const hasil = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(hasil.detail || "Gagal menambahkan kamar.");
+                }
+
+                document.getElementById("pesan").textContent =
+                    "Kamar berhasil ditambahkan.";
+
+                document.getElementById("formKamar").reset();
+                tampilkanKamar();
+
+            } catch (error) {
+                document.getElementById("pesan").textContent = error.message;
+            }
+        });
+
+        tampilkanKamar();
+    </script>
+
+</body>
+</html>

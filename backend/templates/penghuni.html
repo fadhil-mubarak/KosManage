@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Penghuni - KosManage</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <header>
+        <h1>KosManage</h1>
+        <p>Sistem Manajemen Kos</p>
+    </header>
+
+    <main>
+        <h2>Manajemen Penghuni</h2>
+        <p>Tambah dan kelola data penghuni kos.</p>
+
+        <section class="data-section">
+            <h2>Tambah Penghuni</h2>
+
+            <form id="formPenghuni">
+                <label>Nama Penghuni</label>
+                <input type="text" id="nama" required>
+
+                <label>Nomor HP</label>
+                <input type="text" id="no_hp" required>
+
+                <label>Pilih Kamar</label>
+                <select id="id_kamar" required>
+                    <option value="">Memuat kamar...</option>
+                </select>
+
+                <button type="submit">Tambah Penghuni</button>
+            </form>
+
+            <p id="pesan"></p>
+        </section>
+
+        <section class="data-section">
+            <h2>Daftar Penghuni</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama</th>
+                        <th>Nomor HP</th>
+                        <th>ID Kamar</th>
+                    </tr>
+                </thead>
+
+                <tbody id="daftarPenghuni">
+                    <tr>
+                        <td colspan="3">Memuat data...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <p><a href="/dashboard">Kembali ke Dashboard</a></p>
+    </main>
+
+    <script>
+        async function tampilkanKamar() {
+            const response = await fetch("/kamar");
+            const data = await response.json();
+
+            const pilihan = document.getElementById("id_kamar");
+            pilihan.innerHTML = '<option value="">Pilih kamar</option>';
+
+            data.forEach(kamar => {
+                const option = document.createElement("option");
+                option.value = kamar.id;
+                option.textContent = kamar.nomor_kamar + " - Rp " +
+                    Number(kamar.harga).toLocaleString("id-ID") +
+                    " (" + kamar.status + ")";
+                pilihan.appendChild(option);
+            });
+        }
+
+        async function tampilkanPenghuni() {
+            const response = await fetch("/penghuni");
+            const data = await response.json();
+
+            const tabel = document.getElementById("daftarPenghuni");
+            tabel.innerHTML = "";
+
+            if (data.length === 0) {
+                tabel.innerHTML = `
+                    <tr>
+                        <td colspan="3">Belum ada data penghuni.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            data.forEach(penghuni => {
+                const baris = document.createElement("tr");
+
+                const nama = document.createElement("td");
+                nama.textContent = penghuni.nama;
+
+                const noHp = document.createElement("td");
+                noHp.textContent = penghuni.no_hp || "-";
+
+                const kamar = document.createElement("td");
+                kamar.textContent = penghuni.id_kamar || "-";
+
+                baris.append(nama, noHp, kamar);
+                tabel.appendChild(baris);
+            });
+        }
+
+        document.getElementById("formPenghuni")
+            .addEventListener("submit", async function(event) {
+                event.preventDefault();
+
+                const parameter = new URLSearchParams({
+                    nama: document.getElementById("nama").value,
+                    no_hp: document.getElementById("no_hp").value,
+                    id_kamar: document.getElementById("id_kamar").value
+                });
+
+                try {
+                    const response = await fetch("/penghuni?" + parameter.toString(), {
+                        method: "POST"
+                    });
+
+                    const hasil = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(hasil.detail || "Gagal menambahkan penghuni.");
+                    }
+
+                    document.getElementById("pesan").textContent =
+                        "Penghuni berhasil ditambahkan.";
+
+                    document.getElementById("formPenghuni").reset();
+
+                    await tampilkanPenghuni();
+
+                } catch (error) {
+                    document.getElementById("pesan").textContent = error.message;
+                }
+            });
+
+        tampilkanKamar();
+        tampilkanPenghuni();
+    </script>
+
+</body>
+</html>

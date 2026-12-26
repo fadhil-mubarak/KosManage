@@ -1,0 +1,26 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>SSR - KosManage</title>
+</head>
+<body>
+    <h1>Daftar Kamar KosManage</h1>
+    <p>Contoh Server-Side Rendering (SSR)</p>
+
+    {% if daftar_kamar %}
+        {% for kamar in daftar_kamar %}
+            <div>
+                <p>
+                    Kamar {{ kamar.nomor_kamar }}
+                    | Harga: Rp{{ kamar.harga }}
+                    | Status: {{ kamar.status }}
+                </p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Belum ada data kamar.</p>
+    {% endif %}
+</body>
+</html>

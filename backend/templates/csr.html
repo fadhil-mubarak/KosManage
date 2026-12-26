@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>CSR - KosManage</title>
+</head>
+<body>
+    <h1>Daftar Kamar KosManage</h1>
+    <p>Contoh Client-Side Rendering (CSR)</p>
+
+    <button onclick="muatKamar()">Tampilkan Kamar</button>
+
+    <div id="daftar-kamar">
+        Memuat data kamar...
+    </div>
+
+    <script>
+        async function muatKamar() {
+            const container = document.getElementById("daftar-kamar");
+
+            try {
+                const response = await fetch("/kamar");
+                const data = await response.json();
+
+                container.innerHTML = "";
+
+                data.forEach(kamar => {
+                    const item = document.createElement("p");
+
+                    item.textContent =
+                        "Kamar " + kamar.nomor_kamar +
+                        " | Harga: Rp" + kamar.harga +
+                        " | Status: " + kamar.status;
+
+                    container.appendChild(item);
+                });
+
+                if (data.length === 0) {
+                    container.textContent = "Belum ada data kamar.";
+                }
+            } catch (error) {
+                container.textContent = "Gagal mengambil data kamar.";
+            }
+        }
+    </script>
+</body>
+</html>

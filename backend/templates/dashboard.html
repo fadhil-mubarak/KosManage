@@ -1,0 +1,622 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - KosManage</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #334155;
+        }
+
+        header {
+            background: #1e3a5f;
+            color: white;
+            padding: 25px 40px;
+        }
+
+        header h1 {
+            font-size: 29px;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: #dbeafe;
+        }
+
+        main {
+            max-width: 1400px;
+            margin: auto;
+            padding: 30px 40px;
+        }
+
+        .welcome {
+            margin-bottom: 22px;
+        }
+
+        .welcome h2 {
+            color: #1e3a5f;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #1e3a5f;
+            background: white;
+            padding: 11px 15px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+            border: 1px solid #e2e8f0;
+        }
+
+        nav a:hover {
+            background: #1e3a5f;
+            color: white;
+        }
+
+        /* KARTU STATISTIK */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .card {
+            background: white;
+            padding: 23px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid #edf0f4;
+        }
+
+        .card-label {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 13px;
+        }
+
+        .card-value {
+            font-size: 30px;
+            font-weight: bold;
+            color: #1e3a5f;
+        }
+
+        .card-description {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .blue { border-top: 4px solid #2563eb; }
+        .green { border-top: 4px solid #16a34a; }
+        .orange { border-top: 4px solid #f59e0b; }
+        .red { border-top: 4px solid #dc2626; }
+        .purple { border-top: 4px solid #8b5cf6; }
+        .teal { border-top: 4px solid #0d9488; }
+
+        /* BAGIAN KONTEN */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .section {
+            background: white;
+            padding: 24px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid #edf0f4;
+            margin-top: 25px;
+        }
+
+        .section h2 {
+            font-size: 19px;
+            color: #1e3a5f;
+            margin-bottom: 20px;
+        }
+
+        .section-subtitle {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: -12px;
+            margin-bottom: 20px;
+        }
+
+        /* GRAFIK */
+        .chart-item {
+            margin-bottom: 20px;
+        }
+
+        .chart-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .chart-name {
+            font-weight: bold;
+        }
+
+        .chart-count {
+            color: #64748b;
+        }
+
+        .progress {
+            width: 100%;
+            height: 11px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: #2563eb;
+            border-radius: 20px;
+            transition: width 0.5s ease;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #94a3b8;
+            background: #f8fafc;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        /* TABEL */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #1e3a5f;
+            color: white;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        /* LABEL STATUS */
+        .badge {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .badge-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-neutral {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .priority-high {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .priority-medium {
+            color: #d97706;
+            font-weight: bold;
+        }
+
+        .priority-normal {
+            color: #64748b;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 10px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            main {
+                padding: 25px 20px;
+            }
+
+            .dashboard {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 550px) {
+            header {
+                padding: 22px 20px;
+            }
+
+            main {
+                padding: 20px 14px;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 17px;
+            }
+
+            nav a {
+                flex: 1 1 45%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>KosManage</h1>
+    <p>Sistem Manajemen Kos Berbasis Web</p>
+</header>
+
+<main>
+
+    <div class="welcome">
+        <h2>Dashboard Pemilik Kos</h2>
+        <p>
+            Selamat datang di KosManage.
+            Pantau kondisi kamar, penghuni, dan keluhan kos.
+        </p>
+    </div>
+
+    <!-- NAVIGASI -->
+    <nav>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/manajemen-kamar">Kelola Kamar</a>
+        <a href="/manajemen-penghuni">Kelola Penghuni</a>
+        <a href="/manajemen-pembayaran">Kelola Pembayaran</a>
+        <a href="/manajemen-keluhan">Kelola Keluhan</a>
+        <a href="/csr">Halaman CSR</a>
+        <a href="/ssr">Halaman SSR</a>
+    </nav>
+
+    <!-- STATISTIK -->
+    <section class="dashboard">
+
+        <div class="card blue">
+            <div class="card-label">Total Kamar</div>
+            <div class="card-value">{{ total_kamar }}</div>
+            <div class="card-description">Seluruh kamar kos</div>
+        </div>
+
+        <div class="card green">
+            <div class="card-label">Kamar Tersedia</div>
+            <div class="card-value">{{ kamar_tersedia }}</div>
+            <div class="card-description">Kamar belum ditempati</div>
+        </div>
+
+        <div class="card purple">
+            <div class="card-label">Kamar Terisi</div>
+            <div class="card-value">{{ kamar_terisi }}</div>
+            <div class="card-description">Kamar sudah ditempati</div>
+        </div>
+
+        <div class="card teal">
+            <div class="card-label">Total Penghuni</div>
+            <div class="card-value">{{ total_penghuni }}</div>
+            <div class="card-description">Penghuni terdaftar</div>
+        </div>
+
+        <div class="card orange">
+            <div class="card-label">Total Keluhan</div>
+            <div class="card-value">{{ total_keluhan }}</div>
+            <div class="card-description">Seluruh keluhan tercatat</div>
+        </div>
+
+        <div class="card red">
+            <div class="card-label">Keluhan Belum Selesai</div>
+            <div class="card-value">{{ keluhan_belum_selesai }}</div>
+            <div class="card-description">Keluhan masih ditangani</div>
+        </div>
+
+    </section>
+
+    <!-- GRAFIK DAN RINGKASAN -->
+    <div class="content-grid">
+
+        <section class="section">
+            <h2>Kategori Keluhan</h2>
+            <p class="section-subtitle">
+                Hasil klasifikasi AI Evaluator
+            </p>
+
+            {% if kategori_keluhan %}
+
+                {% set maksimum = namespace(nilai=1) %}
+
+                {% for kategori in kategori_keluhan %}
+                    {% if kategori.jumlah > maksimum.nilai %}
+                        {% set maksimum.nilai = kategori.jumlah %}
+                    {% endif %}
+                {% endfor %}
+
+                {% for kategori in kategori_keluhan %}
+
+                <div class="chart-item">
+                    <div class="chart-info">
+                        <span class="chart-name">
+                            {{ kategori.nama }}
+                        </span>
+
+                        <span class="chart-count">
+                            {{ kategori.jumlah }} keluhan
+                        </span>
+                    </div>
+
+                    <div class="progress">
+                        <div
+                            class="progress-bar"
+                            data-width="{{ (kategori.jumlah / maksimum.nilai * 100)|round(1) }}"
+                        ></div>
+                    </div>
+                </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty">
+                    Belum ada data kategori keluhan.
+                </div>
+
+            {% endif %}
+        </section>
+
+        <section class="section">
+            <h2>Ringkasan Penanganan Keluhan</h2>
+            <p class="section-subtitle">
+                Kondisi penanganan keluhan
+            </p>
+
+            <div class="chart-item">
+                <div class="chart-info">
+                    <span class="chart-name">Belum Selesai</span>
+                    <span class="chart-count">
+                        {{ keluhan_belum_selesai }} keluhan
+                    </span>
+                </div>
+
+                <div class="progress">
+                    <div
+                        class="progress-bar"
+                        data-width="{{ (keluhan_belum_selesai / total_keluhan * 100)|round(1) if total_keluhan else 0 }}"
+                        style="background:#f59e0b;"
+                    ></div>
+                </div>
+            </div>
+
+            <div class="chart-item">
+                <div class="chart-info">
+                    <span class="chart-name">Selesai</span>
+                    <span class="chart-count">
+                        {{ keluhan_selesai }} keluhan
+                    </span>
+                </div>
+
+                <div class="progress">
+                    <div
+                        class="progress-bar"
+                        data-width="{{ (keluhan_selesai / total_keluhan * 100)|round(1) if total_keluhan else 0 }}"
+                        style="background:#16a34a;"
+                    ></div>
+                </div>
+            </div>
+
+            <div class="empty">
+                Total {{ total_keluhan }} keluhan tercatat dalam sistem.
+            </div>
+        </section>
+
+    </div>
+
+    <!-- KELUHAN TERBARU -->
+    <section class="section">
+        <h2>Keluhan Terbaru</h2>
+        <p class="section-subtitle">
+            Lima keluhan terakhir yang masuk
+        </p>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nama Penghuni</th>
+                        <th>Isi Keluhan</th>
+                        <th>Kategori AI</th>
+                        <th>Prioritas</th>
+                        <th>Status</th>
+                        <th>Tanggal</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for keluhan in daftar_keluhan_terbaru %}
+                    <tr>
+                        <td>{{ keluhan.id }}</td>
+                        <td>{{ keluhan.nama_penghuni }}</td>
+                        <td>{{ keluhan.isi_keluhan }}</td>
+
+                        <td>
+                            <span class="badge badge-info">
+                                {{ keluhan.kategori }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if keluhan.prioritas == "Tinggi" %}
+                                <span class="priority-high">Tinggi</span>
+                            {% elif keluhan.prioritas == "Sedang" %}
+                                <span class="priority-medium">Sedang</span>
+                            {% else %}
+                                <span class="priority-normal">
+                                    {{ keluhan.prioritas }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if keluhan.status == "Selesai" %}
+                                <span class="badge badge-success">Selesai</span>
+                            {% elif keluhan.status == "Sedang Diproses" %}
+                                <span class="badge badge-info">Sedang Diproses</span>
+                            {% elif keluhan.status == "Menunggu Konfirmasi" %}
+                                <span class="badge badge-warning">Menunggu Konfirmasi</span>
+                            {% else %}
+                                <span class="badge badge-neutral">
+                                    {{ keluhan.status }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ keluhan.tanggal }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7">Belum ada keluhan tercatat.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- DAFTAR KAMAR -->
+    <section class="section">
+        <h2>Daftar Kamar</h2>
+        <p class="section-subtitle">
+            Informasi kamar yang terdaftar di KosManage
+        </p>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nomor Kamar</th>
+                        <th>Harga</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for kamar in daftar_kamar %}
+                    <tr>
+                        <td>{{ kamar.nomor_kamar }}</td>
+
+                        <td>
+                            Rp {{ "{:,.0f}".format(kamar.harga) }}
+                        </td>
+
+                        <td>
+                            {% if kamar.status == "Tersedia" %}
+                                <span class="badge badge-success">Tersedia</span>
+                            {% elif kamar.status == "Terisi" %}
+                                <span class="badge badge-warning">Terisi</span>
+                            {% else %}
+                                <span class="badge badge-neutral">
+                                    {{ kamar.status }}
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3">Belum ada data kamar.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 KosManage - Sistem Manajemen Kos</p>
+    </footer>
+
+</main>
+
+<script>
+    document.querySelectorAll(".progress-bar").forEach(bar => {
+        const width = Number(bar.dataset.width);
+
+        if (Number.isFinite(width)) {
+            bar.style.width = Math.max(0, Math.min(100, width)) + "%";
+        }
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,372 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifikasi Real-Time KosManage</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 25px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #1e3a5f;
+        }
+
+        .status {
+            padding: 13px;
+            background: #dcfce7;
+            border-radius: 8px;
+            margin: 18px 0;
+        }
+
+        .summary {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            flex: 1;
+            background: white;
+            padding: 18px;
+            border-radius: 9px;
+            box-shadow: 0 2px 7px #00000010;
+        }
+
+        .summary-card h2 {
+            margin: 0;
+            font-size: 28px;
+            color: #2563eb;
+        }
+
+        .summary-card p {
+            margin-bottom: 0;
+            color: #64748b;
+        }
+
+        .form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 11px 17px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .clear-button {
+            background: #dc2626;
+        }
+
+        .notification {
+            background: white;
+            border-left: 5px solid #64748b;
+            padding: 17px;
+            margin-bottom: 13px;
+            border-radius: 8px;
+            box-shadow: 0 2px 7px #00000010;
+        }
+
+        .notification h3 {
+            margin-top: 0;
+            color: #1e3a5f;
+        }
+
+        .notification p {
+            margin: 8px 0;
+            line-height: 1.5;
+        }
+
+        .keluhan {
+            border-left-color: #f59e0b;
+        }
+
+        .selesai {
+            border-left-color: #16a34a;
+        }
+
+        .penghuni {
+            border-left-color: #2563eb;
+        }
+
+        .kamar {
+            border-left-color: #8b5cf6;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 5px;
+            background: #e0e7ff;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .time {
+            color: #777;
+            font-size: 12px;
+            margin-top: 13px;
+        }
+
+        .empty {
+            color: #777;
+            text-align: center;
+            padding: 30px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .summary {
+                flex-direction: column;
+            }
+
+            .form {
+                flex-direction: column;
+            }
+
+            .history-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Notifikasi Real-Time KosManage</h1>
+
+    <div class="status" id="status">
+        Menghubungkan ke server...
+    </div>
+
+    <div class="summary">
+        <div class="summary-card">
+            <h2 id="jumlahNotifikasi">0</h2>
+            <p>Total Notifikasi</p>
+        </div>
+
+        <div class="summary-card">
+            <h2 id="statusServer">-</h2>
+            <p>Status Koneksi</p>
+        </div>
+    </div>
+
+    <div class="form">
+        <input
+            type="text"
+            id="pesan"
+            placeholder="Masukkan pesan pengujian"
+        >
+        <button onclick="kirimPesan()">Kirim Pesan</button>
+    </div>
+
+    <div class="history-header">
+        <h2>Aktivitas Terbaru</h2>
+        <button class="clear-button" onclick="hapusRiwayat()">
+            Hapus Riwayat
+        </button>
+    </div>
+
+    <div id="daftarPesan">
+        <div class="empty">
+            Belum ada aktivitas baru.
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const statusKoneksi = document.getElementById("status");
+    const statusServer = document.getElementById("statusServer");
+    const daftarPesan = document.getElementById("daftarPesan");
+    const jumlahNotifikasi = document.getElementById("jumlahNotifikasi");
+
+    let totalNotifikasi = 0;
+
+    const socket = new WebSocket("ws://127.0.0.1:8000/ws");
+
+    socket.onopen = function() {
+        statusKoneksi.textContent = "Terhubung ke server KosManage";
+        statusKoneksi.style.background = "#dcfce7";
+        statusServer.textContent = "Online";
+    };
+
+    socket.onmessage = function(event) {
+        try {
+            const data = JSON.parse(event.data);
+            tampilkanNotifikasi(data);
+        } catch (error) {
+            tampilkanNotifikasi({
+                event: "sistem",
+                judul: "Pesan Sistem",
+                aktivitas: event.data
+            });
+        }
+    };
+
+    socket.onclose = function() {
+        statusKoneksi.textContent = "Koneksi terputus";
+        statusKoneksi.style.background = "#fee2e2";
+        statusServer.textContent = "Offline";
+    };
+
+    socket.onerror = function() {
+        statusKoneksi.textContent = "Terjadi kesalahan koneksi";
+        statusKoneksi.style.background = "#fee2e2";
+        statusServer.textContent = "Error";
+    };
+
+    function tambahBaris(kartu, label, nilai) {
+        if (nilai === undefined || nilai === null || nilai === "") {
+            return;
+        }
+
+        const p = document.createElement("p");
+        const strong = document.createElement("strong");
+
+        strong.textContent = label + ": ";
+        p.appendChild(strong);
+        p.appendChild(document.createTextNode(String(nilai)));
+
+        kartu.appendChild(p);
+    }
+
+    function tampilkanNotifikasi(data) {
+        const kosong = daftarPesan.querySelector(".empty");
+
+        if (kosong) {
+            kosong.remove();
+        }
+
+        const kartu = document.createElement("div");
+        kartu.className = "notification";
+
+        // Warna berdasarkan jenis aktivitas
+        if (data.event === "keluhan.baru") {
+            kartu.classList.add("keluhan");
+        } else if (data.event === "keluhan.selesai") {
+            kartu.classList.add("selesai");
+        } else if (data.event === "keluhan.status_diperbarui") {
+            kartu.classList.add("keluhan");
+        } else if (data.event === "penghuni.baru") {
+            kartu.classList.add("penghuni");
+        } else if (data.event === "kamar.baru") {
+            kartu.classList.add("kamar");
+        }
+
+        const judul = document.createElement("h3");
+        judul.textContent = data.judul || "Aktivitas KosManage";
+        kartu.appendChild(judul);
+
+        tambahBaris(kartu, "Aktivitas", data.aktivitas);
+        tambahBaris(kartu, "Pengirim", data.pengirim);
+        tambahBaris(kartu, "Nama Penghuni", data.nama_penghuni);
+        tambahBaris(kartu, "Nomor Kamar", data.nomor_kamar);
+        tambahBaris(kartu, "Isi Keluhan", data.isi_keluhan);
+        tambahBaris(kartu, "Kategori", data.kategori);
+        tambahBaris(kartu, "Prioritas", data.prioritas);
+        tambahBaris(kartu, "Rekomendasi", data.rekomendasi);
+
+        tambahBaris(kartu, "Status Sebelumnya", data.status_sebelumnya);
+        tambahBaris(kartu, "Status Terbaru", data.status_baru);
+
+        if (data.status) {
+            const badge = document.createElement("span");
+            badge.className = "status-badge";
+            badge.textContent = "Status: " + data.status;
+            kartu.appendChild(badge);
+        }
+
+        const waktu = document.createElement("div");
+        waktu.className = "time";
+        waktu.textContent =
+            "Diterima: " + new Date().toLocaleString("id-ID");
+
+        kartu.appendChild(waktu);
+
+        daftarPesan.prepend(kartu);
+
+        // Memperbarui penghitung notifikasi
+        totalNotifikasi++;
+        jumlahNotifikasi.textContent = totalNotifikasi;
+    }
+
+    function hapusRiwayat() {
+        daftarPesan.innerHTML = `
+            <div class="empty">
+                Belum ada aktivitas baru.
+            </div>
+        `;
+
+        totalNotifikasi = 0;
+        jumlahNotifikasi.textContent = 0;
+    }
+
+    function kirimPesan() {
+        const input = document.getElementById("pesan");
+
+        if (socket.readyState === WebSocket.OPEN && input.value.trim()) {
+            socket.send(input.value.trim());
+            input.value = "";
+        }
+    }
+
+    document.getElementById("pesan").addEventListener(
+        "keydown",
+        function(event) {
+            if (event.key === "Enter") {
+                kirimPesan();
+            }
+        }
+    );
+</script>
+
+</body>
+</html>

@@ -1,0 +1,338 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Keluhan - KosManage</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        .form-keluhan {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .form-keluhan input,
+        .form-keluhan select,
+        .form-keluhan textarea {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .form-keluhan textarea {
+            min-height: 90px;
+        }
+
+        .tabel-wrapper {
+            overflow-x: auto;
+        }
+
+        .tabel-wrapper table {
+            min-width: 950px;
+        }
+
+        .rekomendasi {
+            min-width: 220px;
+            max-width: 300px;
+        }
+
+        .prioritas-tinggi {
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        .prioritas-sedang {
+            color: #d68910;
+            font-weight: bold;
+        }
+
+        .prioritas-normal {
+            color: #2471a3;
+            font-weight: bold;
+        }
+
+        #pesan {
+            margin-top: 12px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>KosManage</h1>
+        <p>Sistem Manajemen Kos</p>
+    </header>
+
+    <main>
+        <h2>Manajemen Keluhan</h2>
+        <p>Catat dan kelola keluhan penghuni kos.</p>
+
+        <section class="data-section">
+            <h2>Tambah Keluhan</h2>
+
+            <form id="formKeluhan" class="form-keluhan">
+
+                <label for="id_penghuni">Pilih Penghuni</label>
+                <select id="id_penghuni" required>
+                    <option value="">Memuat penghuni...</option>
+                </select>
+
+                <label for="isi_keluhan">Isi Keluhan</label>
+                <textarea
+                    id="isi_keluhan"
+                    placeholder="Tuliskan keluhan penghuni..."
+                    required
+                ></textarea>
+
+                <label for="tanggal">Tanggal</label>
+                <input type="date" id="tanggal" required>
+
+                <button type="submit">Kirim Keluhan</button>
+            </form>
+
+            <p id="pesan"></p>
+        </section>
+
+        <section class="data-section">
+            <h2>Daftar Keluhan dan Evaluasi AI</h2>
+
+            <div class="tabel-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID Penghuni</th>
+                            <th>Isi Keluhan</th>
+                            <th>Kategori</th>
+                            <th>Prioritas</th>
+                            <th>Rekomendasi AI</th>
+                            <th>Tanggal</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="daftarKeluhan">
+                        <tr>
+                            <td colspan="8">Memuat data keluhan...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <p>
+            <a href="/dashboard">Kembali ke Dashboard</a>
+        </p>
+    </main>
+
+    <script>
+        async function tampilkanPenghuni() {
+            try {
+                const response = await fetch("/penghuni");
+
+                if (!response.ok) {
+                    throw new Error("Gagal mengambil data penghuni.");
+                }
+
+                const data = await response.json();
+
+                const pilihan = document.getElementById("id_penghuni");
+
+                pilihan.innerHTML =
+                    '<option value="">Pilih penghuni</option>';
+
+                data.forEach(penghuni => {
+                    const option = document.createElement("option");
+
+                    option.value = penghuni.id;
+                    option.textContent = penghuni.nama;
+
+                    pilihan.appendChild(option);
+                });
+
+            } catch (error) {
+                document.getElementById("pesan").textContent =
+                    error.message;
+            }
+        }
+
+
+        async function tampilkanKeluhan() {
+            const tabel = document.getElementById("daftarKeluhan");
+
+            try {
+                const response = await fetch("/keluhan");
+
+                if (!response.ok) {
+                    throw new Error("Gagal mengambil data keluhan.");
+                }
+
+                const data = await response.json();
+
+                tabel.innerHTML = "";
+
+                if (data.length === 0) {
+                    tabel.innerHTML = `
+                        <tr>
+                            <td colspan="8">
+                                Belum ada data keluhan.
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                data.forEach(keluhan => {
+                    const evaluasi = keluhan.evaluasi || {};
+
+                    const baris = document.createElement("tr");
+
+                    const kolom = [
+                        keluhan.id_penghuni,
+                        keluhan.isi_keluhan,
+                        evaluasi.kategori || "-",
+                        evaluasi.prioritas || "-",
+                        evaluasi.rekomendasi || "-",
+                        keluhan.tanggal,
+                        keluhan.status
+                    ];
+
+                    kolom.forEach((nilai, index) => {
+                        const td = document.createElement("td");
+                        td.textContent = nilai;
+
+                        if (index === 4) {
+                            td.classList.add("rekomendasi");
+                        }
+
+                        if (index === 3) {
+                            if (nilai === "Tinggi") {
+                                td.classList.add("prioritas-tinggi");
+                            } else if (nilai === "Sedang") {
+                                td.classList.add("prioritas-sedang");
+                            } else {
+                                td.classList.add("prioritas-normal");
+                            }
+                        }
+
+                        baris.appendChild(td);
+                    });
+
+                    const aksi = document.createElement("td");
+
+                    if (keluhan.status !== "Selesai") {
+                        const tombol = document.createElement("button");
+
+                        tombol.textContent = "Selesaikan";
+
+                        tombol.addEventListener("click", async function() {
+                            await ubahStatus(keluhan.id);
+                        });
+
+                        aksi.appendChild(tombol);
+                    } else {
+                        aksi.textContent = "Sudah selesai";
+                    }
+
+                    baris.appendChild(aksi);
+                    tabel.appendChild(baris);
+                });
+
+            } catch (error) {
+                tabel.innerHTML = `
+                    <tr>
+                        <td colspan="8">${error.message}</td>
+                    </tr>
+                `;
+            }
+        }
+
+
+        async function ubahStatus(id) {
+            try {
+                const response = await fetch(
+                    "/keluhan/" + id + "?status=Selesai",
+                    {
+                        method: "PUT"
+                    }
+                );
+
+                const hasil = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        hasil.detail || "Gagal memperbarui status."
+                    );
+                }
+
+                document.getElementById("pesan").textContent =
+                    "Status keluhan berhasil diperbarui.";
+
+                tampilkanKeluhan();
+
+            } catch (error) {
+                document.getElementById("pesan").textContent =
+                    error.message;
+            }
+        }
+
+
+        document.getElementById("formKeluhan")
+            .addEventListener("submit", async function(event) {
+
+                event.preventDefault();
+
+                const parameter = new URLSearchParams({
+                    id_penghuni:
+                        document.getElementById("id_penghuni").value,
+
+                    isi_keluhan:
+                        document.getElementById("isi_keluhan").value,
+
+                    tanggal:
+                        document.getElementById("tanggal").value
+                });
+
+                try {
+                    const response = await fetch(
+                        "/keluhan?" + parameter.toString(),
+                        {
+                            method: "POST"
+                        }
+                    );
+
+                    const hasil = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            hasil.detail || "Gagal menambahkan keluhan."
+                        );
+                    }
+
+                    document.getElementById("pesan").textContent =
+                        "Keluhan berhasil ditambahkan dan dievaluasi AI.";
+
+                    document.getElementById("formKeluhan").reset();
+
+                    tampilkanKeluhan();
+
+                } catch (error) {
+                    document.getElementById("pesan").textContent =
+                        error.message;
+                }
+            });
+
+
+        tampilkanPenghuni();
+        tampilkanKeluhan();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,30 @@
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Environment
+.env
+
+# VS Code
+.vscode/
+
+# Java
+*.class
+
+# Operating System
+.DS_Store
+Thumbs.db
+
+# Local database
+*.db
+
+# Generated test files
+payments.txt
+laporan_kos.csv
+laporan_kos.json
+
+# Java compiled output
+java-module/out/
