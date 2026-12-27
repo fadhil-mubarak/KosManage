@@ -1,0 +1,26 @@
+{"waktu": "2026-12-27T13:15:03+08:00", "layanan": "Pengujian Retry", "percobaan": 1, "status": "gagal", "fallback_aktif": false, "pesan": "Server sementara tidak tersedia"}
+{"waktu": "2026-12-27T13:15:04+08:00", "layanan": "Pengujian Retry", "percobaan": 2, "status": "gagal", "fallback_aktif": false, "pesan": "Server sementara tidak tersedia"}
+{"waktu": "2026-12-27T13:15:06+08:00", "layanan": "Pengujian Retry", "percobaan": 3, "status": "gagal", "fallback_aktif": false, "pesan": "Server sementara tidak tersedia"}
+{"waktu": "2026-12-27T13:15:10+08:00", "layanan": "Pengujian Retry", "percobaan": 4, "status": "gagal", "fallback_aktif": false, "pesan": "Server sementara tidak tersedia"}
+{"waktu": "2026-12-27T13:15:10+08:00", "layanan": "Pengujian Retry", "percobaan": 4, "status": "fallback_berhasil", "fallback_aktif": true, "pesan": "Fallback berhasil dijalankan."}
+{"waktu": "2026-12-27T13:15:10+08:00", "layanan": "AI Evaluator", "percobaan": 1, "status": "berhasil", "fallback_aktif": false, "pesan": "Proses berhasil dijalankan."}
+{"waktu": "2026-12-27T13:18:27+08:00", "layanan": "Pengujian Retry", "percobaan": 1, "status": "gagal", "fallback_aktif": false, "pesan": "Server sementara tidak tersedia"}
+{"waktu": "2026-12-27T13:18:28+08:00", "layanan": "Pengujian Retry", "percobaan": 2, "status": "gagal", "fallback_aktif": false, "pesan": "Server sementara tidak tersedia"}
+{"waktu": "2026-12-27T13:18:30+08:00", "layanan": "Pengujian Retry", "percobaan": 3, "status": "gagal", "fallback_aktif": false, "pesan": "Server sementara tidak tersedia"}
+{"waktu": "2026-12-27T13:18:34+08:00", "layanan": "Pengujian Retry", "percobaan": 4, "status": "gagal", "fallback_aktif": false, "pesan": "Server sementara tidak tersedia"}
+{"waktu": "2026-12-27T13:18:34+08:00", "layanan": "Pengujian Retry", "percobaan": 4, "status": "fallback_berhasil", "fallback_aktif": true, "pesan": "Fallback berhasil dijalankan."}
+{"waktu": "2026-12-27T13:18:34+08:00", "layanan": "AI Evaluator", "percobaan": 1, "status": "berhasil", "fallback_aktif": false, "pesan": "Proses berhasil dijalankan."}
+{"waktu": "2026-12-27T13:18:34+08:00", "layanan": "Pengujian Gagal Sementara", "percobaan": 1, "status": "gagal", "fallback_aktif": false, "pesan": "Server sementara tidak tersedia"}
+{"waktu": "2026-12-27T13:18:35+08:00", "layanan": "Pengujian Gagal Sementara", "percobaan": 2, "status": "gagal", "fallback_aktif": false, "pesan": "Server sementara tidak tersedia"}
+{"waktu": "2026-12-27T13:18:37+08:00", "layanan": "Pengujian Gagal Sementara", "percobaan": 3, "status": "berhasil", "fallback_aktif": false, "pesan": "Proses berhasil dijalankan."}
+{"waktu": "2026-12-27T14:38:43+08:00", "layanan": "AI Evaluator", "percobaan": 1, "status": "berhasil", "fallback_aktif": false, "pesan": "Proses berhasil dijalankan."}
+{"waktu": "2026-12-27T14:47:05+08:00", "layanan": "AI Evaluator", "percobaan": 1, "status": "berhasil", "fallback_aktif": false, "pesan": "Proses berhasil dijalankan."}
+{"waktu": "2026-12-27T14:57:45+08:00", "layanan": "Pengujian Retry", "percobaan": 1, "status": "gagal", "fallback_aktif": false, "pesan": "Server sementara tidak tersedia"}
+{"waktu": "2026-12-27T14:57:46+08:00", "layanan": "Pengujian Retry", "percobaan": 2, "status": "gagal", "fallback_aktif": false, "pesan": "Server sementara tidak tersedia"}
+{"waktu": "2026-12-27T14:57:48+08:00", "layanan": "Pengujian Retry", "percobaan": 3, "status": "gagal", "fallback_aktif": false, "pesan": "Server sementara tidak tersedia"}
+{"waktu": "2026-12-27T14:57:52+08:00", "layanan": "Pengujian Retry", "percobaan": 4, "status": "gagal", "fallback_aktif": false, "pesan": "Server sementara tidak tersedia"}
+{"waktu": "2026-12-27T14:57:52+08:00", "layanan": "Pengujian Retry", "percobaan": 4, "status": "fallback_berhasil", "fallback_aktif": true, "pesan": "Fallback berhasil dijalankan."}
+{"waktu": "2026-12-27T14:57:52+08:00", "layanan": "AI Evaluator", "percobaan": 1, "status": "berhasil", "fallback_aktif": false, "pesan": "Proses berhasil dijalankan."}
+{"waktu": "2026-12-27T14:57:52+08:00", "layanan": "Pengujian Gagal Sementara", "percobaan": 1, "status": "gagal", "fallback_aktif": false, "pesan": "Server sementara tidak tersedia"}
+{"waktu": "2026-12-27T14:57:53+08:00", "layanan": "Pengujian Gagal Sementara", "percobaan": 2, "status": "gagal", "fallback_aktif": false, "pesan": "Server sementara tidak tersedia"}
+{"waktu": "2026-12-27T14:57:55+08:00", "layanan": "Pengujian Gagal Sementara", "percobaan": 3, "status": "berhasil", "fallback_aktif": false, "pesan": "Proses berhasil dijalankan."}

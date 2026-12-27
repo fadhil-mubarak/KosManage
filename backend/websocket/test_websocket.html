@@ -125,6 +125,10 @@
             border-left-color: #8b5cf6;
         }
 
+        .otomatis {
+            border-left-color: #0891b2;
+        }
+
         .status-badge {
             display: inline-block;
             padding: 6px 10px;
@@ -187,15 +191,22 @@
     </div>
 
     <div class="summary">
+
         <div class="summary-card">
             <h2 id="jumlahNotifikasi">0</h2>
             <p>Total Notifikasi</p>
         </div>
 
         <div class="summary-card">
+            <h2 id="jumlahOnline">0</h2>
+            <p>Pengguna Online</p>
+        </div>
+
+        <div class="summary-card">
             <h2 id="statusServer">-</h2>
             <p>Status Koneksi</p>
         </div>
+
     </div>
 
     <div class="form">
@@ -204,12 +215,19 @@
             id="pesan"
             placeholder="Masukkan pesan pengujian"
         >
-        <button onclick="kirimPesan()">Kirim Pesan</button>
+
+        <button onclick="kirimPesan()">
+            Kirim Pesan
+        </button>
     </div>
 
     <div class="history-header">
         <h2>Aktivitas Terbaru</h2>
-        <button class="clear-button" onclick="hapusRiwayat()">
+
+        <button
+            class="clear-button"
+            onclick="hapusRiwayat()"
+        >
             Hapus Riwayat
         </button>
     </div>
@@ -225,6 +243,7 @@
 <script>
     const statusKoneksi = document.getElementById("status");
     const statusServer = document.getElementById("statusServer");
+    const jumlahOnline = document.getElementById("jumlahOnline");
     const daftarPesan = document.getElementById("daftarPesan");
     const jumlahNotifikasi = document.getElementById("jumlahNotifikasi");
 
@@ -232,8 +251,14 @@
 
     const socket = new WebSocket("ws://127.0.0.1:8000/ws");
 
+    // ======================================
+    // KONEKSI WEBSOCKET
+    // ======================================
+
     socket.onopen = function() {
-        statusKoneksi.textContent = "Terhubung ke server KosManage";
+        statusKoneksi.textContent =
+            "Terhubung ke server KosManage";
+
         statusKoneksi.style.background = "#dcfce7";
         statusServer.textContent = "Online";
     };
@@ -242,6 +267,7 @@
         try {
             const data = JSON.parse(event.data);
             tampilkanNotifikasi(data);
+
         } catch (error) {
             tampilkanNotifikasi({
                 event: "sistem",
@@ -255,16 +281,29 @@
         statusKoneksi.textContent = "Koneksi terputus";
         statusKoneksi.style.background = "#fee2e2";
         statusServer.textContent = "Offline";
+        jumlahOnline.textContent = "0";
     };
 
     socket.onerror = function() {
-        statusKoneksi.textContent = "Terjadi kesalahan koneksi";
+        statusKoneksi.textContent =
+            "Terjadi kesalahan koneksi";
+
         statusKoneksi.style.background = "#fee2e2";
         statusServer.textContent = "Error";
     };
 
+
+    // ======================================
+    // MENAMBAHKAN BARIS INFORMASI
+    // ======================================
+
     function tambahBaris(kartu, label, nilai) {
-        if (nilai === undefined || nilai === null || nilai === "") {
+
+        if (
+            nilai === undefined ||
+            nilai === null ||
+            nilai === ""
+        ) {
             return;
         }
 
@@ -272,13 +311,22 @@
         const strong = document.createElement("strong");
 
         strong.textContent = label + ": ";
+
         p.appendChild(strong);
-        p.appendChild(document.createTextNode(String(nilai)));
+        p.appendChild(
+            document.createTextNode(String(nilai))
+        );
 
         kartu.appendChild(p);
     }
 
+
+    // ======================================
+    // MENAMPILKAN NOTIFIKASI
+    // ======================================
+
     function tampilkanNotifikasi(data) {
+
         const kosong = daftarPesan.querySelector(".empty");
 
         if (kosong) {
@@ -291,18 +339,32 @@
         // Warna berdasarkan jenis aktivitas
         if (data.event === "keluhan.baru") {
             kartu.classList.add("keluhan");
+
         } else if (data.event === "keluhan.selesai") {
             kartu.classList.add("selesai");
+
         } else if (data.event === "keluhan.status_diperbarui") {
             kartu.classList.add("keluhan");
+
         } else if (data.event === "penghuni.baru") {
             kartu.classList.add("penghuni");
+
         } else if (data.event === "kamar.baru") {
             kartu.classList.add("kamar");
+
+        } else if (
+            data.event === "server.push" ||
+            data.event === "pengguna.online" ||
+            data.event === "pengguna.offline"
+        ) {
+            kartu.classList.add("otomatis");
         }
 
         const judul = document.createElement("h3");
-        judul.textContent = data.judul || "Aktivitas KosManage";
+
+        judul.textContent =
+            data.judul || "Aktivitas KosManage";
+
         kartu.appendChild(judul);
 
         tambahBaris(kartu, "Aktivitas", data.aktivitas);
@@ -314,20 +376,48 @@
         tambahBaris(kartu, "Prioritas", data.prioritas);
         tambahBaris(kartu, "Rekomendasi", data.rekomendasi);
 
-        tambahBaris(kartu, "Status Sebelumnya", data.status_sebelumnya);
-        tambahBaris(kartu, "Status Terbaru", data.status_baru);
+        tambahBaris(
+            kartu,
+            "Status Sebelumnya",
+            data.status_sebelumnya
+        );
+
+        tambahBaris(
+            kartu,
+            "Status Terbaru",
+            data.status_baru
+        );
 
         if (data.status) {
             const badge = document.createElement("span");
+
             badge.className = "status-badge";
             badge.textContent = "Status: " + data.status;
+
             kartu.appendChild(badge);
         }
 
+        // Memperbarui jumlah pengguna online
+        if (data.jumlah_online !== undefined) {
+            jumlahOnline.textContent = data.jumlah_online;
+        }
+
+        // Menggunakan waktu dari server
         const waktu = document.createElement("div");
         waktu.className = "time";
-        waktu.textContent =
-            "Diterima: " + new Date().toLocaleString("id-ID");
+
+        if (data.timestamp) {
+            const tanggalServer = new Date(data.timestamp);
+
+            waktu.textContent =
+                "Waktu Server: " +
+                tanggalServer.toLocaleString("id-ID");
+
+        } else {
+            waktu.textContent =
+                "Waktu Diterima: " +
+                new Date().toLocaleString("id-ID");
+        }
 
         kartu.appendChild(waktu);
 
@@ -335,10 +425,17 @@
 
         // Memperbarui penghitung notifikasi
         totalNotifikasi++;
+
         jumlahNotifikasi.textContent = totalNotifikasi;
     }
 
+
+    // ======================================
+    // MENGHAPUS RIWAYAT
+    // ======================================
+
     function hapusRiwayat() {
+
         daftarPesan.innerHTML = `
             <div class="empty">
                 Belum ada aktivitas baru.
@@ -349,23 +446,37 @@
         jumlahNotifikasi.textContent = 0;
     }
 
+
+    // ======================================
+    // MENGIRIM PESAN
+    // ======================================
+
     function kirimPesan() {
+
         const input = document.getElementById("pesan");
 
-        if (socket.readyState === WebSocket.OPEN && input.value.trim()) {
+        if (
+            socket.readyState === WebSocket.OPEN &&
+            input.value.trim()
+        ) {
             socket.send(input.value.trim());
             input.value = "";
         }
     }
 
+
+    // Mengirim pesan menggunakan tombol Enter
     document.getElementById("pesan").addEventListener(
         "keydown",
         function(event) {
+
             if (event.key === "Enter") {
                 kirimPesan();
             }
+
         }
     );
+
 </script>
 
 </body>

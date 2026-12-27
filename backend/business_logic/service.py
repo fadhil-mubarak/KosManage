@@ -1,5 +1,5 @@
 
-from backend.data_access.models import Kamar
+from backend.data_access import repository
 from backend.business_logic.exceptions import (
     InvalidRoomError,
     InvalidStockError
@@ -7,7 +7,7 @@ from backend.business_logic.exceptions import (
 
 
 def tambah_kamar(db, nomor_kamar, harga):
-    # Validasi nama atau nomor kamar
+    # Validasi aturan bisnis
     if not nomor_kamar or len(nomor_kamar.strip()) < 3:
         raise InvalidRoomError(
             "Nomor kamar minimal harus 3 karakter."
@@ -18,23 +18,22 @@ def tambah_kamar(db, nomor_kamar, harga):
             "Harga kamar harus lebih dari 0."
         )
 
-    kamar = Kamar(
-        nomor_kamar=nomor_kamar,
-        harga=harga,
-        status="Tersedia"
+    # Memanggil Data Access untuk menyimpan data
+    kamar = repository.simpan_kamar(
+        db,
+        nomor_kamar.strip(),
+        harga
     )
-
-    db.add(kamar)
-    db.commit()
-    db.refresh(kamar)
 
     return kamar
 
 
 def isi_kamar(db, id_kamar):
-    kamar = db.query(Kamar).filter(
-        Kamar.id == id_kamar
-    ).first()
+    # Memanggil Data Access untuk mencari kamar
+    kamar = repository.cari_kamar_berdasarkan_id(
+        db,
+        id_kamar
+    )
 
     if kamar is None:
         raise InvalidRoomError("Kamar tidak ditemukan.")
@@ -44,8 +43,11 @@ def isi_kamar(db, id_kamar):
             "Kamar tidak tersedia atau sudah terisi."
         )
 
-    kamar.status = "Terisi"
-    db.commit()
-    db.refresh(kamar)
+    # Memanggil Data Access untuk memperbarui status
+    kamar = repository.perbarui_status_kamar(
+        db,
+        kamar,
+        "Terisi"
+    )
 
     return kamar

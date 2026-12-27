@@ -1,4 +1,5 @@
 
+import asyncio
 from collections import Counter
 
 from fastapi import (
@@ -313,27 +314,72 @@ def halaman_keluhan(request: Request):
 # WEBSOCKET REAL-TIME
 # ==========================================
 
+# Menyimpan task notifikasi otomatis
+websocket_task = None
+
+
+async def notifikasi_otomatis():
+    """
+    Mengirim pembaruan otomatis setiap 5 detik.
+    """
+
+    while True:
+        await asyncio.sleep(5)
+
+        await manager.broadcast({
+            "event": "server.push",
+            "judul": "Pembaruan Otomatis",
+            "aktivitas": (
+                "Server mengirim pembaruan otomatis "
+                "ke pengguna KosManage."
+            ),
+            "jumlah_online": len(manager.active_connections),
+            "timestamp": manager.waktu_sekarang()
+        })
+
+
+@app.on_event("startup")
+async def mulai_notifikasi_otomatis():
+    global websocket_task
+
+    websocket_task = asyncio.create_task(
+        notifikasi_otomatis()
+    )
+
+
+@app.on_event("shutdown")
+async def hentikan_notifikasi_otomatis():
+    global websocket_task
+
+    if websocket_task is not None:
+        websocket_task.cancel()
+
+        try:
+            await websocket_task
+        except asyncio.CancelledError:
+            pass
+
+
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
 
     await manager.connect(websocket)
 
     try:
-        await manager.broadcast(
-            "Pengguna terhubung ke KosManage"
-        )
-
         while True:
             pesan = await websocket.receive_text()
 
-            await manager.broadcast(pesan)
+            await manager.broadcast({
+                "event": "pesan.klien",
+                "judul": "Pesan Pengguna",
+                "aktivitas": pesan,
+                "pengirim": "Pengguna",
+                "jumlah_online": len(manager.active_connections),
+                "timestamp": manager.waktu_sekarang()
+            })
 
     except WebSocketDisconnect:
-        manager.disconnect(websocket)
-
-        await manager.broadcast(
-            "Pengguna terputus dari KosManage"
-        )
+        await manager.disconnect(websocket)
 
 
 # ==========================================

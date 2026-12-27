@@ -49,11 +49,13 @@
                         <th>Nomor Kamar</th>
                         <th>Harga</th>
                         <th>Status</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
+
                 <tbody id="daftarKamar">
                     <tr>
-                        <td colspan="3">Memuat data...</td>
+                        <td colspan="4">Memuat data...</td>
                     </tr>
                 </tbody>
             </table>
@@ -64,69 +66,197 @@
 
     <script>
         async function tampilkanKamar() {
-            const response = await fetch("/kamar");
-            const data = await response.json();
-
             const tabel = document.getElementById("daftarKamar");
-            tabel.innerHTML = "";
 
-            if (data.length === 0) {
+            try {
+                const response = await fetch("/kamar");
+
+                if (!response.ok) {
+                    throw new Error("Gagal mengambil data kamar.");
+                }
+
+                const data = await response.json();
+                tabel.innerHTML = "";
+
+                if (data.length === 0) {
+                    tabel.innerHTML = `
+                        <tr>
+                            <td colspan="4">Belum ada data kamar.</td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                data.forEach(kamar => {
+                    const baris = document.createElement("tr");
+
+                    const nomor = document.createElement("td");
+                    nomor.textContent = kamar.nomor_kamar;
+
+                    const harga = document.createElement("td");
+                    harga.textContent =
+                        "Rp " + Number(kamar.harga).toLocaleString("id-ID");
+
+                    const status = document.createElement("td");
+                    status.textContent = kamar.status;
+
+                    const aksi = document.createElement("td");
+
+                    const tombolEdit = document.createElement("button");
+                    tombolEdit.textContent = "Edit";
+                    tombolEdit.type = "button";
+                    tombolEdit.addEventListener("click", () => editKamar(kamar));
+
+                    const tombolHapus = document.createElement("button");
+                    tombolHapus.textContent = "Hapus";
+                    tombolHapus.type = "button";
+                    tombolHapus.addEventListener("click", () => hapusKamar(kamar));
+
+                    aksi.appendChild(tombolEdit);
+                    aksi.appendChild(document.createTextNode(" "));
+                    aksi.appendChild(tombolHapus);
+
+                    baris.appendChild(nomor);
+                    baris.appendChild(harga);
+                    baris.appendChild(status);
+                    baris.appendChild(aksi);
+
+                    tabel.appendChild(baris);
+                });
+
+            } catch (error) {
                 tabel.innerHTML = `
                     <tr>
-                        <td colspan="3">Belum ada data kamar.</td>
+                        <td colspan="4">${error.message}</td>
                     </tr>
                 `;
+            }
+        }
+
+        async function editKamar(kamar) {
+            const nomor = prompt(
+                "Masukkan nomor kamar:",
+                kamar.nomor_kamar
+            );
+
+            if (nomor === null) return;
+
+            const harga = prompt(
+                "Masukkan harga kamar:",
+                kamar.harga
+            );
+
+            if (harga === null) return;
+
+            const status = prompt(
+                "Masukkan status kamar (Tersedia/Terisi):",
+                kamar.status
+            );
+
+            if (status === null) return;
+
+            if (!nomor.trim() || Number(harga) <= 0 ||
+                !["Tersedia", "Terisi"].includes(status)) {
+                alert("Data tidak valid. Periksa kembali input Anda.");
                 return;
             }
 
-            data.forEach(kamar => {
-                tabel.innerHTML += `
-                    <tr>
-                        <td>${kamar.nomor_kamar}</td>
-                        <td>Rp ${Number(kamar.harga).toLocaleString("id-ID")}</td>
-                        <td>${kamar.status}</td>
-                    </tr>
-                `;
-            });
-        }
-
-        document.getElementById("formKamar").addEventListener("submit", async function(event) {
-            event.preventDefault();
-
-            const nomor = document.getElementById("nomor_kamar").value;
-            const harga = document.getElementById("harga").value;
-            const status = document.getElementById("status").value;
-
             const parameter = new URLSearchParams({
-                nomor_kamar: nomor,
+                nomor_kamar: nomor.trim(),
                 harga: harga,
                 status: status
             });
 
             try {
-                const response = await fetch("/kamar?" + parameter.toString(), {
-                    method: "POST"
+                const response = await fetch(
+                    `/kamar/${kamar.id}?${parameter.toString()}`,
+                    { method: "PUT" }
+                );
+
+                const hasil = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(hasil.detail || "Gagal memperbarui kamar.");
+                }
+
+                alert("Data kamar berhasil diperbarui.");
+                tampilkanKamar();
+
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        async function hapusKamar(kamar) {
+            const konfirmasi = confirm(
+                `Apakah Anda yakin ingin menghapus kamar ${kamar.nomor_kamar}?`
+            );
+
+            if (!konfirmasi) return;
+
+            try {
+                const response = await fetch(`/kamar/${kamar.id}`, {
+                    method: "DELETE"
                 });
 
                 const hasil = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(hasil.detail || "Gagal menambahkan kamar.");
+                    throw new Error(hasil.detail || "Gagal menghapus kamar.");
                 }
 
-                document.getElementById("pesan").textContent =
-                    "Kamar berhasil ditambahkan.";
-
-                document.getElementById("formKamar").reset();
+                alert("Kamar berhasil dihapus.");
                 tampilkanKamar();
 
             } catch (error) {
-                document.getElementById("pesan").textContent = error.message;
+                alert(error.message);
             }
-        });
+        }
+
+        document.getElementById("formKamar").addEventListener(
+            "submit",
+            async function(event) {
+                event.preventDefault();
+
+                const nomor = document.getElementById("nomor_kamar").value;
+                const harga = document.getElementById("harga").value;
+                const status = document.getElementById("status").value;
+
+                const parameter = new URLSearchParams({
+                    nomor_kamar: nomor,
+                    harga: harga,
+                    status: status
+                });
+
+                try {
+                    const response = await fetch("/kamar?" + parameter.toString(), {
+                        method: "POST"
+                    });
+
+                    const hasil = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            hasil.detail || "Gagal menambahkan kamar."
+                        );
+                    }
+
+                    document.getElementById("pesan").textContent =
+                        "Kamar berhasil ditambahkan.";
+
+                    document.getElementById("formKamar").reset();
+                    tampilkanKamar();
+
+                } catch (error) {
+                    document.getElementById("pesan").textContent =
+                        error.message;
+                }
+            }
+        );
 
         tampilkanKamar();
     </script>
 
 </body>
 </html>
+```
