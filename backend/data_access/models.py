@@ -1,3 +1,4 @@
+
 from sqlalchemy import Column, Integer, String, Float, ForeignKey
 from backend.data_access.repository import Base
 
@@ -38,3 +39,4 @@ class Keluhan(Base):
     isi_keluhan = Column(String(500), nullable=False)
     tanggal = Column(String(30), nullable=False)
     status = Column(String(30), default="Belum Diproses")
+    token = Column(String(36), nullable=True, unique=True)

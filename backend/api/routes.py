@@ -1,9 +1,16 @@
 
 import json
+from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    status
+)
 from sqlalchemy.orm import Session
 
+from backend.api.schemas import KeluhanCreate
 from backend.data_access.repository import get_db
 from backend.data_access.models import (
     Kamar,
@@ -15,6 +22,7 @@ from backend.data_access.models import (
 from backend.ai_evaluator.evaluator import evaluasi_keluhan
 from backend.retry_fallback.service import evaluasi_dengan_retry
 from backend.websocket.manager import manager
+
 
 router = APIRouter()
 
@@ -137,8 +145,6 @@ async def tambah_penghuni(
     )
 
     db.add(penghuni)
-
-    # Mengubah status kamar menjadi Terisi
     kamar.status = "Terisi"
 
     db.commit()
@@ -170,7 +176,6 @@ def daftar_penghuni(db: Session = Depends(get_db)):
 
 # =========================
 # MANAJEMEN PEMBAYARAN
-# TANPA NOTIFIKASI WEBSOCKET
 # =========================
 
 @router.post("/pembayaran")
@@ -226,7 +231,7 @@ def daftar_pembayaran(db: Session = Depends(get_db)):
 # =========================
 # MANAJEMEN KELUHAN
 # AI EVALUATOR + RETRY + FALLBACK
-# + WEBSOCKET
+# + NOTIFIKASI WEBSOCKET
 # =========================
 
 @router.post("/keluhan")
@@ -262,7 +267,6 @@ async def tambah_keluhan(
     db.commit()
     db.refresh(keluhan)
 
-    # Evaluasi menggunakan Retry dan Fallback
     hasil_evaluasi = evaluasi_dengan_retry(
         keluhan.isi_keluhan
     )
@@ -304,7 +308,6 @@ def daftar_keluhan(db: Session = Depends(get_db)):
             Penghuni.id == keluhan.id_penghuni
         ).first()
 
-        # Evaluasi langsung tanpa mengulang Retry
         evaluasi = evaluasi_keluhan(
             keluhan.isi_keluhan
         )
@@ -360,6 +363,7 @@ async def update_status_keluhan(
         )
 
     status_sebelumnya = keluhan.status
+
     keluhan.status = next(
         item for item in status_valid
         if item.lower() == status.strip().lower()
@@ -376,7 +380,6 @@ async def update_status_keluhan(
         penghuni.nama if penghuni else "Tidak diketahui"
     )
 
-    # Evaluasi langsung tanpa Retry
     hasil_evaluasi = evaluasi_keluhan(
         keluhan.isi_keluhan
     )
@@ -412,3 +415,69 @@ async def update_status_keluhan(
         "status_sebelumnya": status_sebelumnya,
         "status": keluhan.status
     }
+
+
+# ==========================================
+# MATERI 6 - REST API DAN PYDANTIC
+# REGISTRASI KELUHAN
+# ==========================================
+
+@router.post(
+    "/keluhan/registrasi",
+    status_code=status.HTTP_201_CREATED
+)
+def registrasi_keluhan(
+    data: KeluhanCreate,
+    db: Session = Depends(get_db)
+):
+    penghuni = db.query(Penghuni).filter(
+        Penghuni.id == data.id_penghuni
+    ).first()
+
+    if not penghuni:
+        raise HTTPException(
+            status_code=404,
+            detail="Penghuni tidak ditemukan"
+        )
+
+    token = str(uuid4())
+
+    keluhan = Keluhan(
+        id_penghuni=data.id_penghuni,
+        isi_keluhan=data.isi_keluhan,
+        tanggal=data.tanggal.isoformat(),
+        token=token
+    )
+
+    db.add(keluhan)
+    db.commit()
+    db.refresh(keluhan)
+
+    return {
+        "message": "Keluhan berhasil didaftarkan",
+        "token": keluhan.token,
+        "id_keluhan": keluhan.id,
+        "id_penghuni": keluhan.id_penghuni,
+        "isi_keluhan": keluhan.isi_keluhan,
+        "tanggal": keluhan.tanggal,
+        "status": keluhan.status
+    }
+
+
+@router.get("/keluhan/registrasi")
+def daftar_registrasi_keluhan(
+    db: Session = Depends(get_db)
+):
+    keluhan_list = db.query(Keluhan).all()
+
+    return [
+        {
+            "id_keluhan": keluhan.id,
+            "id_penghuni": keluhan.id_penghuni,
+            "isi_keluhan": keluhan.isi_keluhan,
+            "tanggal": keluhan.tanggal,
+            "status": keluhan.status,
+            "token": keluhan.token
+        }
+        for keluhan in keluhan_list
+    ]
